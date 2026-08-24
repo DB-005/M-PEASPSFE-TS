@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Layer Secure File Transmission System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+        
+        .description {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .section {
+            border: 1px solid #ccc;
+            margin-bottom: 20px;
+            border-radius: 3px;
+        }
+        
+        .section-header {
+            background-color: #e9e9e9;
+            padding: 10px 15px;
+            border-bottom: 1px solid #ccc;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .section-content {
+            padding: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input[type="file"] {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        
+        button {
+            background-color: #007cba;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        button:hover {
+            background-color: #005a8a;
+        }
+        
+        .alert {
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-radius: 3px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .downloads {
+            background-color: #e8f5e8;
+            border: 1px solid #c3e6cb;
+            border-radius: 3px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .downloads h3 {
+            margin-top: 0;
+            color: #155724;
+        }
+        
+        .download-link {
+            display: inline-block;
+            background-color: #28a745;
+            color: white;
+            padding: 8px 12px;
+            text-decoration: none;
+            border-radius: 3px;
+            margin-right: 10px;
+            margin-bottom: 5px;
+        }
+        
+        .download-link:hover {
+            background-color: #218838;
+        }
+        
+        .small-text {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Multi-Layer Secure File Transmission System</h1>
+        
+        <div class="description">
+            <h3>System Overview</h3>
+            <p><strong>Purpose:</strong> This system allows you to securely hide files inside images using encryption and steganography.</p>
+            
+            <table>
+                <tr>
+                    <th>Process</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><strong>Encoding</strong></td>
+                    <td>1. Encrypts your file with AES-256<br>
+                        2. Generates SHA-256 hash for integrity<br>
+                        3. Hides encrypted data in image using LSB steganography</td>
+                </tr>
+                <tr>
+                    <td><strong>Decoding</strong></td>
+                    <td>1. Extracts hidden data from stego-image<br>
+                        2. Verifies integrity using hash file<br>
+                        3. Decrypts and returns original file</td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {% if category == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                        {% if category == 'error' %}[ERROR]{% else %}[SUCCESS]{% endif %} {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Encoding Section -->
+        <div class="section">
+            <div class="section-header">
+                File Encoding (Hide Secret File in Image)
+            </div>
+            <div class="section-content">
+                <form action="/encode" method="post" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="secret_file">Secret File to Hide:</label>
+                        <input type="file" id="secret_file" name="secret_file" required>
+                        <div class="small-text">Select any file you want to hide and encrypt</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cover_image">Cover Image:</label>
+                        <input type="file" id="cover_image" name="cover_image" accept="image/*" required>
+                        <div class="small-text">Select an image to hide your file inside (PNG, JPG, etc.)</div>
+                    </div>
+                    
+                    <button type="submit">Encode File</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Decoding Section -->
+        <div class="section">
+            <div class="section-header">
+                File Decoding (Extract Secret File from Image)
+            </div>
+            <div class="section-content">
+                <form action="/decode" method="post" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="stego_image">Stego-Image:</label>
+                        <input type="file" id="stego_image" name="stego_image" accept="image/*" required>
+                        <div class="small-text">Upload the image containing the hidden file</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hash_file">Hash File (.txt):</label>
+                        <input type="file" id="hash_file" name="hash_file" accept=".txt" required>
+                        <div class="small-text">Upload the corresponding hash file for integrity verification</div>
+                    </div>
+                    
+                    <button type="submit">Decode File</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Download Section -->
+        {% if stego_file or hash_file or decrypted_file %}
+        <div class="downloads">
+            <h3>Generated Files - Ready for Download</h3>
+            <p>Click the links below to download your files:</p>
+            
+            {% if stego_file %}
+                <a href="/download/{{ stego_file }}" class="download-link">Download Stego-Image</a>
+            {% endif %}
+            {% if hash_file %}
+                <a href="/download/{{ hash_file }}" class="download-link">Download Hash File</a>
+            {% endif %}
+            {% if decrypted_file %}
+                <a href="/download/{{ decrypted_file }}" class="download-link">Download Decrypted File</a>
+            {% endif %}
+            
+            <div class="small-text" style="margin-top: 10px;">
+                <strong>Note:</strong> Save both the stego-image and hash file to decode later. 
+                The hash file is required for integrity verification during decoding.
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Instructions Section -->
+        <div class="section">
+            <div class="section-header">
+                Usage Instructions
+            </div>
+            <div class="section-content">
+                <h4>To Hide a File:</h4>
+                <ol>
+                    <li>Select the secret file you want to hide</li>
+                    <li>Select a cover image (the image should be large enough to contain your file)</li>
+                    <li>Click "Encode File"</li>
+                    <li>Download both the generated stego-image and hash file</li>
+                </ol>
+                
+                <h4>To Extract a Hidden File:</h4>
+                <ol>
+                    <li>Upload the stego-image (the image containing the hidden file)</li>
+                    <li>Upload the corresponding hash file (.txt)</li>
+                    <li>Click "Decode File"</li>
+                    <li>If integrity verification passes, download your original file</li>
+                </ol>
+                
+                <h4>Important Notes:</h4>
+                <ul>
+                    <li>Keep both the stego-image AND hash file - both are needed for decoding</li>
+                    <li>The hash file verifies that your file hasn't been tampered with</li>
+                    <li>If the hash verification fails, the file may be corrupted or modified</li>
+                    <li>The system uses AES-256 encryption for maximum security</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

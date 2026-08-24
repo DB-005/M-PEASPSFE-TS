@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encode File - SecureTransmit</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        
+        .header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        .header-content { max-width: 1400px; margin: 0 auto; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem; }
+        .logo h1 { font-size: 1.8rem; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .nav ul { list-style: none; display: flex; gap: 10px; }
+        .nav a { color: #333; text-decoration: none; padding: 10px 20px; border-radius: 8px; transition: all 0.3s ease; font-weight: 500; }
+        .nav a:hover { background: rgba(102, 126, 234, 0.1); }
+        .nav a.active { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 2rem; }
+        
+        .form-section { background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 40px; margin-bottom: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .results-section { background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 40px; margin-bottom: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        
+        h2 { color: #2c3e50; margin-bottom: 10px; font-size: 2rem; }
+        .subtitle { color: #666; margin-bottom: 30px; font-size: 1.05rem; }
+        
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; margin-bottom: 10px; font-weight: 600; color: #2c3e50; font-size: 0.95rem; }
+        .form-group input[type="file"], .form-group input[type="text"], .form-group input[type="password"] { width: 100%; padding: 14px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 0.95rem; transition: all 0.3s ease; }
+        .form-group input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        
+        .protocol-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .protocol-option { border: 2px solid #e0e0e0; border-radius: 12px; padding: 20px; cursor: pointer; transition: all 0.3s ease; position: relative; }
+        .protocol-option:hover { border-color: #667eea; background: rgba(102, 126, 234, 0.05); }
+        .protocol-option.selected { border-color: #667eea; background: rgba(102, 126, 234, 0.1); }
+        .protocol-option input[type="radio"] { position: absolute; opacity: 0; }
+        .protocol-option .protocol-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .protocol-option .radio-indicator { width: 20px; height: 20px; border: 2px solid #667eea; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .protocol-option.selected .radio-indicator::after { content: ''; width: 10px; height: 10px; background: #667eea; border-radius: 50%; }
+        .protocol-name { font-weight: 700; color: #2c3e50; font-size: 1.05rem; }
+        .protocol-desc { color: #666; font-size: 0.9rem; margin-bottom: 10px; }
+        .protocol-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+        .badge { padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge.security { background: #e8f5e9; color: #2e7d32; }
+        .badge.speed { background: #e3f2fd; color: #1565c0; }
+        .badge.recommended { background: #fff3e0; color: #e65100; }
+        
+        .password-group { background: #f8f9fa; border-radius: 10px; padding: 20px; border-left: 4px solid #667eea; }
+        .password-toggle { display: flex; align-items: center; gap: 10px; margin-top: 10px; cursor: pointer; user-select: none; }
+        .password-toggle input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+        
+        .cta-button { display: block; width: 100%; background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 16px 30px; text-align: center; border: none; border-radius: 12px; cursor: pointer; font-size: 1.05rem; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); }
+        .cta-button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); }
+        .cta-button:active { transform: translateY(0); }
+        
+        .flash { padding: 16px 20px; margin-bottom: 25px; border-radius: 12px; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+        .flash.success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        .flash.error { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+        .flash::before { font-size: 1.2rem; }
+        .flash.success::before { content: '✓'; }
+        .flash.error::before { content: '✕'; }
+        
+        .download-section { display: grid; gap: 15px; }
+        .download-link { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-radius: 12px; text-decoration: none; font-weight: 600; transition: all 0.3s ease; }
+        .download-link.stego { background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3); }
+        .download-link.security { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3); }
+        .download-link:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); }
+        .download-icon { font-size: 1.3rem; }
+        
+        .info-box { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 15px 20px; border-radius: 8px; margin: 20px 0; color: #1565c0; }
+        .info-box strong { display: block; margin-bottom: 5px; }
+        
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; gap: 20px; }
+            .nav ul { flex-wrap: wrap; justify-content: center; }
+            .protocol-selector { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">ST</div>
+                <h1>SecureTransmit</h1>
+            </div>
+            <nav class="nav">
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('encode_page') }}" class="active">Encode</a></li>
+                    <li><a href="{{ url_for('decode_page') }}">Decode</a></li>
+                    <li><a href="{{ url_for('analytics_page') }}">Analytics</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-section">
+            <h2>🔒 Create Encrypted Stego Image</h2>
+            <p class="subtitle">Hide your sensitive files inside an image using advanced cryptographic protocols</p>
+            
+            <form action="{{ url_for('process_encode') }}" method="POST" enctype="multipart/form-data" id="encodeForm">
+                
+                <div class="form-group">
+                    <label>Step 1: Select Encryption Protocol</label>
+                    <div class="protocol-selector">
+                        <label class="protocol-option selected" data-protocol="aes_gcm">
+                            <input type="radio" name="protocol" value="aes_gcm" checked>
+                            <div class="protocol-header">
+                                <div class="radio-indicator"></div>
+                                <span class="protocol-name">AES-256-GCM</span>
+                            </div>
+                            <div class="protocol-desc">Authenticated encryption with integrity verification</div>
+                            <div class="protocol-badges">
+                                <span class="badge security">Very High Security</span>
+                                <span class="badge speed">Fast</span>
+                                <span class="badge recommended">Recommended</span>
+                            </div>
+                        </label>
+
+                        <label class="protocol-option" data-protocol="chacha20">
+                            <input type="radio" name="protocol" value="chacha20">
+                            <div class="protocol-header">
+                                <div class="radio-indicator"></div>
+                                <span class="protocol-name">ChaCha20-Poly1305</span>
+                            </div>
+                            <div class="protocol-desc">Modern stream cipher with authentication</div>
+                            <div class="protocol-badges">
+                                <span class="badge security">Very High Security</span>
+                                <span class="badge speed">Very Fast</span>
+                            </div>
+                        </label>
+
+                        <label class="protocol-option" data-protocol="aes256">
+                            <input type="radio" name="protocol" value="aes256">
+                            <div class="protocol-header">
+                                <div class="radio-indicator"></div>
+                                <span class="protocol-name">AES-256-CBC</span>
+                            </div>
+                            <div class="protocol-desc">Standard AES block cipher encryption</div>
+                            <div class="protocol-badges">
+                                <span class="badge security">High Security</span>
+                                <span class="badge speed">Fast</span>
+                            </div>
+                        </label>
+
+                        <label class="protocol-option" data-protocol="multi_layer">
+                            <input type="radio" name="protocol" value="multi_layer">
+                            <div class="protocol-header">
+                                <div class="radio-indicator"></div>
+                                <span class="protocol-name">Multi-Layer</span>
+                            </div>
+                            <div class="protocol-desc">Double encryption: AES-GCM + ChaCha20</div>
+                            <div class="protocol-badges">
+                                <span class="badge security">Extreme Security</span>
+                                <span class="badge speed">Medium</span>
+                            </div>
+                        </label>
+
+                        <label class="protocol-option" data-protocol="rsa_hybrid">
+                            <input type="radio" name="protocol" value="rsa_hybrid">
+                            <div class="protocol-header">
+                                <div class="radio-indicator"></div>
+                                <span class="protocol-name">RSA-2048 Hybrid</span>
+                            </div>
+                            <div class="protocol-desc">Public key encryption with AES-GCM</div>
+                            <div class="protocol-badges">
+                                <span class="badge security">Very High Security</span>
+                                <span class="badge speed">Medium</span>
+                            </div>
+                        </label>
+
+                        <label class="protocol-option" data-protocol="triple_des">
+                            <input type="radio" name="protocol" value="triple_des">
+                            <div class="protocol-header">
+                                <div class="radio-indicator"></div>
+                                <span class="protocol-name">3DES-CBC</span>
+                            </div>
+                            <div class="protocol-desc">Legacy triple DES for compatibility</div>
+                            <div class="protocol-badges">
+                                <span class="badge security">Medium Security</span>
+                                <span class="badge speed">Slow</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="secret_file">Step 2: Choose Your Secret File</label>
+                    <input type="file" id="secret_file" name="secret_file" required>
+                    <div class="info-box" style="margin-top: 10px;">
+                        <strong>💡 Tip:</strong> Any file type is supported - documents, images, videos, archives, etc.
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="cover_image">Step 3: Choose Your Cover Image</label>
+                    <input type="file" id="cover_image" name="cover_image" accept="image/*" required>
+                    <div class="info-box" style="margin-top: 10px;">
+                        <strong>⚠️ Important:</strong> The cover image must be large enough to hold your secret file. Larger images = more capacity.
+                    </div>
+                </div>
+
+                <div class="form-group password-group">
+                    <label for="password">Step 4: Set Password (Optional but Recommended)</label>
+                    <input type="password" id="password" name="password" placeholder="Enter a strong password">
+                    <div class="password-toggle">
+                        <input type="checkbox" id="showPassword">
+                        <label for="showPassword" style="margin: 0; font-weight: 500; cursor: pointer;">Show password</label>
+                    </div>
+                    <div class="info-box" style="margin-top: 10px;">
+                        <strong>🔐 Security Note:</strong> Password-based encryption adds an extra layer of security. You'll need this password to decrypt the file.
+                    </div>
+                </div>
+
+                <button type="submit" class="cta-button">🚀 Encrypt & Hide File</button>
+            </form>
+        </section>
+
+        {% if session.stego_file and session.security_file %}
+        <section class="results-section">
+            <h2>✅ Encoding Successful!</h2>
+            <p class="subtitle">Your file has been encrypted and hidden. Download both files below - you'll need both to decrypt.</p>
+            
+            <div class="download-section">
+                <a href="{{ url_for('download_file', filename=session.stego_file) }}" class="download-link stego">
+                    <div>
+                        <div style="font-size: 1.1rem;">📷 Stego Image</div>
+                        <div style="font-size: 0.85rem; opacity: 0.9; margin-top: 4px;">Your secret file is hidden inside this image</div>
+                    </div>
+                    <span class="download-icon">⬇</span>
+                </a>
+                
+                <a href="{{ url_for('download_file', filename=session.security_file) }}" class="download-link security">
+                    <div>
+                        <div style="font-size: 1.1rem;">🔑 Security Metadata</div>
+                        <div style="font-size: 0.85rem; opacity: 0.9; margin-top: 4px;">Contains encryption details and verification hashes</div>
+                    </div>
+                    <span class="download-icon">⬇</span>
+                </a>
+            </div>
+
+            <div class="info-box" style="margin-top: 25px;">
+                <strong>⚠️ Important Instructions:</strong>
+                Keep both files safe! The stego image contains your encrypted data, and the security file contains the decryption metadata. You need BOTH files (and your password if you set one) to recover your original file.
+            </div>
+
+            {% do session.pop('stego_file', None) %}
+            {% do session.pop('security_file', None) %}
+        </section>
+        {% endif %}
+    </div>
+
+    <script>
+        // Protocol selection UI
+        document.querySelectorAll('.protocol-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.protocol-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                this.querySelector('input[type="radio"]').checked = true;
+            });
+        });
+
+        // Show/hide password
+        document.getElementById('showPassword').addEventListener('change', function() {
+            const passwordInput = document.getElementById('password');
+            passwordInput.type = this.checked ? 'text' : 'password';
+        });
+
+        // File size validation
+        document.getElementById('encodeForm').addEventListener('submit', function(e) {
+            const secretFile = document.getElementById('secret_file').files[0];
+            const coverImage = document.getElementById('cover_image').files[0];
+            
+            if (secretFile && coverImage) {
+                // Rough estimation: image should be at least 8x larger than secret file
+                const img = new Image();
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    img.onload = function() {
+                        const imageCapacity = (img.width * img.height * 3) / 8; // bits to bytes
+                        const secretSize = secretFile.size * 1.2; // Account for encryption overhead
+                        
+                        if (secretSize > imageCapacity * 0.8) {
+                            alert('⚠️ Warning: The cover image may be too small for this file. Consider using a larger image.');
+                        }
+                    };
+                    img.src = event.target.result;
+                };
+                
+                reader.readAsDataURL(coverImage);
+            }
+        });
+    </script>
+</body>
+</html>

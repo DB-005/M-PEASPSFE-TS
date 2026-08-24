@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decode File - SecureTransmit</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        
+        .header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        .header-content { max-width: 1400px; margin: 0 auto; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem; }
+        .logo h1 { font-size: 1.8rem; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .nav ul { list-style: none; display: flex; gap: 10px; }
+        .nav a { color: #333; text-decoration: none; padding: 10px 20px; border-radius: 8px; transition: all 0.3s ease; font-weight: 500; }
+        .nav a:hover { background: rgba(102, 126, 234, 0.1); }
+        .nav a.active { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 2rem; }
+        
+        .form-section { background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 40px; margin-bottom: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .results-section { background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 40px; margin-bottom: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        
+        h2 { color: #2c3e50; margin-bottom: 10px; font-size: 2rem; }
+        .subtitle { color: #666; margin-bottom: 30px; font-size: 1.05rem; }
+        
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; margin-bottom: 10px; font-weight: 600; color: #2c3e50; font-size: 0.95rem; }
+        .form-group input[type="file"], .form-group input[type="password"] { width: 100%; padding: 14px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 0.95rem; transition: all 0.3s ease; }
+        .form-group input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        
+        .file-upload-area { border: 3px dashed #e0e0e0; border-radius: 12px; padding: 30px; text-align: center; transition: all 0.3s ease; cursor: pointer; position: relative; }
+        .file-upload-area:hover { border-color: #667eea; background: rgba(102, 126, 234, 0.05); }
+        .file-upload-area.dragover { border-color: #667eea; background: rgba(102, 126, 234, 0.1); }
+        .file-upload-area input[type="file"] { position: absolute; width: 100%; height: 100%; top: 0; left: 0; opacity: 0; cursor: pointer; }
+        .file-icon { font-size: 3rem; margin-bottom: 10px; }
+        .file-name { color: #667eea; font-weight: 600; margin-top: 10px; }
+        
+        .protocol-info { background: #f8f9fa; border-radius: 10px; padding: 20px; border-left: 4px solid #667eea; margin: 20px 0; display: none; }
+        .protocol-info.visible { display: block; }
+        .protocol-detail { display: flex; justify-content: space-between; margin: 8px 0; }
+        .protocol-detail strong { color: #2c3e50; }
+        .protocol-detail span { color: #666; }
+        
+        .password-group { background: #fff3e0; border-radius: 10px; padding: 20px; border-left: 4px solid #ff9800; margin: 20px 0; }
+        .password-toggle { display: flex; align-items: center; gap: 10px; margin-top: 10px; cursor: pointer; user-select: none; }
+        .password-toggle input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+        
+        .cta-button { display: block; width: 100%; background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 16px 30px; text-align: center; border: none; border-radius: 12px; cursor: pointer; font-size: 1.05rem; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); }
+        .cta-button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); }
+        .cta-button:active { transform: translateY(0); }
+        .cta-button:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+        
+        .flash { padding: 16px 20px; margin-bottom: 25px; border-radius: 12px; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+        .flash.success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        .flash.error { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+        .flash::before { font-size: 1.2rem; }
+        .flash.success::before { content: '✓'; }
+        .flash.error::before { content: '✕'; }
+        
+        .download-card { background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; border-radius: 15px; padding: 30px; box-shadow: 0 8px 25px rgba(46, 204, 113, 0.3); }
+        .download-card h3 { margin-bottom: 15px; font-size: 1.5rem; }
+        .download-link { display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.2); padding: 18px 24px; border-radius: 12px; text-decoration: none; color: white; font-weight: 600; transition: all 0.3s ease; margin-top: 15px; }
+        .download-link:hover { background: rgba(255, 255, 255, 0.3); transform: translateY(-2px); }
+        .download-icon { font-size: 1.5rem; }
+        
+        .verification-status { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+        .status-item { background: #e8f5e9; border-radius: 10px; padding: 15px; text-align: center; }
+        .status-item .icon { font-size: 2rem; margin-bottom: 8px; }
+        .status-item .label { color: #2e7d32; font-weight: 600; font-size: 0.9rem; }
+        
+        .info-box { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 15px 20px; border-radius: 8px; margin: 20px 0; color: #1565c0; }
+        .info-box strong { display: block; margin-bottom: 5px; }
+        
+        .step-indicator { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .step { display: flex; align-items: center; gap: 8px; color: #999; font-weight: 600; }
+        .step.active { color: #667eea; }
+        .step-number { width: 30px; height: 30px; border-radius: 50%; background: #e0e0e0; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+        .step.active .step-number { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .step.completed .step-number { background: #2ecc71; color: white; }
+        .step.completed .step-number::before { content: '✓'; }
+        
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; gap: 20px; }
+            .nav ul { flex-wrap: wrap; justify-content: center; }
+            .step-indicator { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">ST</div>
+                <h1>SecureTransmit</h1>
+            </div>
+            <nav class="nav">
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('encode_page') }}">Encode</a></li>
+                    <li><a href="{{ url_for('decode_page') }}" class="active">Decode</a></li>
+                    <li><a href="{{ url_for('analytics_page') }}">Analytics</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-section">
+            <h2>🔓 Extract & Decrypt Secret File</h2>
+            <p class="subtitle">Upload your stego image and security file to recover your hidden data</p>
+            
+            <div class="step-indicator">
+                <div class="step active" id="step1">
+                    <div class="step-number">1</div>
+                    <span>Upload Files</span>
+                </div>
+                <div style="flex: 1; height: 2px; background: #e0e0e0;"></div>
+                <div class="step" id="step2">
+                    <div class="step-number">2</div>
+                    <span>Enter Password</span>
+                </div>
+                <div style="flex: 1; height: 2px; background: #e0e0e0;"></div>
+                <div class="step" id="step3">
+                    <div class="step-number">3</div>
+                    <span>Decrypt</span>
+                </div>
+            </div>
+
+            <form action="{{ url_for('process_decode') }}" method="POST" enctype="multipart/form-data" id="decodeForm">
+                <div class="form-group">
+                    <label for="stego_image">Step 1: Upload the Stego Image (.png)</label>
+                    <div class="file-upload-area" id="stegoUploadArea">
+                        <div class="file-icon">📷</div>
+                        <div>Drop your stego image here or click to browse</div>
+                        <div class="file-name" id="stegoFileName"></div>
+                        <input type="file" id="stego_image" name="stego_image" accept="image/png" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="security_file">Step 2: Upload the Security Metadata (.json)</label>
+                    <div class="file-upload-area" id="securityUploadArea">
+                        <div class="file-icon">🔑</div>
+                        <div>Drop your security file here or click to browse</div>
+                        <div class="file-name" id="securityFileName"></div>
+                        <input type="file" id="security_file" name="security_file" accept=".json" required>
+                    </div>
+                </div>
+
+                <div class="protocol-info" id="protocolInfo">
+                    <h4 style="color: #667eea; margin-bottom: 15px;">📋 Detected Protocol Information</h4>
+                    <div class="protocol-detail">
+                        <strong>Algorithm:</strong>
+                        <span id="algorithmName">-</span>
+                    </div>
+                    <div class="protocol-detail">
+                        <strong>Original File:</strong>
+                        <span id="originalFileName">-</span>
+                    </div>
+                    <div class="protocol-detail">
+                        <strong>Encryption Date:</strong>
+                        <span id="encryptionDate">-</span>
+                    </div>
+                    <div class="protocol-detail">
+                        <strong>Password Required:</strong>
+                        <span id="passwordRequired">-</span>
+                    </div>
+                </div>
+
+                <div class="password-group" id="passwordGroup" style="display: none;">
+                    <label for="password">Step 3: Enter Decryption Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter the password you used during encoding">
+                    <div class="password-toggle">
+                        <input type="checkbox" id="showPassword">
+                        <label for="showPassword" style="margin: 0; font-weight: 500; cursor: pointer;">Show password</label>
+                    </div>
+                    <div class="info-box" style="margin-top: 15px;">
+                        <strong>🔐 Security Note:</strong> This password is required to decrypt your file. Make sure it matches the password you used during encoding.
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>ℹ️ How it works:</strong>
+                    The system will automatically detect the encryption protocol used, verify the file integrity using multiple hash algorithms (SHA-256, SHA-512, MD5, SHA-1), and decrypt your original file.
+                </div>
+
+                <button type="submit" class="cta-button" id="decryptButton">🔓 Verify & Decrypt File</button>
+            </form>
+        </section>
+
+        {% if session.decrypted_file %}
+        <section class="results-section">
+            <div class="download-card">
+                <h3>✅ Decryption Successful!</h3>
+                <p style="margin-bottom: 20px; opacity: 0.95;">Your file has been successfully extracted, verified, and decrypted.</p>
+                
+                <div class="verification-status">
+                    <div class="status-item">
+                        <div class="icon">✓</div>
+                        <div class="label">Hash Verified</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="icon">✓</div>
+                        <div class="label">Integrity Confirmed</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="icon">✓</div>
+                        <div class="label">Decrypted Successfully</div>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('download_file', filename=session.decrypted_file) }}" class="download-link">
+                    <div>
+                        <div style="font-size: 1.2rem;">📄 Download Your File</div>
+                        <div style="font-size: 0.9rem; opacity: 0.9; margin-top: 4px;">{{ session.decrypted_file }}</div>
+                    </div>
+                    <span class="download-icon">⬇</span>
+                </a>
+            </div>
+
+            {% do session.pop('decrypted_file', None) %}
+        </section>
+        {% endif %}
+    </div>
+
+    <script>
+        // File upload UI handlers
+        function setupFileUpload(areaId, inputId, fileNameId) {
+            const area = document.getElementById(areaId);
+            const input = document.getElementById(inputId);
+            const fileName = document.getElementById(fileNameId);
+
+            area.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                area.classList.add('dragover');
+            });
+
+            area.addEventListener('dragleave', () => {
+                area.classList.remove('dragover');
+            });
+
+            area.addEventListener('drop', (e) => {
+                e.preventDefault();
+                area.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    input.files = files;
+                    fileName.textContent = files[0].name;
+                    fileName.style.display = 'block';
+                }
+            });
+
+            input.addEventListener('change', () => {
+                if (input.files.length > 0) {
+                    fileName.textContent = input.files[0].name;
+                    fileName.style.display = 'block';
+                    updateSteps();
+                }
+            });
+        }
+
+        setupFileUpload('stegoUploadArea', 'stego_image', 'stegoFileName');
+        setupFileUpload('securityUploadArea', 'security_file', 'securityFileName');
+
+        // Parse security file to show protocol info
+        document.getElementById('security_file').addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        document.getElementById('protocolInfo').classList.add('visible');
+                        document.getElementById('algorithmName').textContent = data.algorithm || 'Unknown';
+                        document.getElementById('originalFileName').textContent = data.original_filename || 'Unknown';
+                        
+                        if (data.stego_metadata && data.stego_metadata.timestamp) {
+                            const date = new Date(data.stego_metadata.timestamp);
+                            document.getElementById('encryptionDate').textContent = date.toLocaleString();
+                        }
+                        
+                        const hasPassword = data.salt ? 'Yes' : 'No';
+                        document.getElementById('passwordRequired').textContent = hasPassword;
+                        
+                        if (data.salt) {
+                            document.getElementById('passwordGroup').style.display = 'block';
+                            document.getElementById('step2').classList.add('active');
+                        }
+                    } catch (error) {
+                        console.error('Error parsing security file:', error);
+                    }
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        // Show/hide password
+        document.getElementById('showPassword').addEventListener('change', function() {
+            const passwordInput = document.getElementById('password');
+            passwordInput.type = this.checked ? 'text' : 'password';
+        });
+
+        // Update step indicator
+        function updateSteps() {
+            const stegoFile = document.getElementById('stego_image').files.length > 0;
+            const securityFile = document.getElementById('security_file').files.length > 0;
+
+            if (stegoFile && securityFile) {
+                document.getElementById('step1').classList.add('completed');
+                document.getElementById('step1').classList.remove('active');
+                document.getElementById('step2').classList.add('active');
+            }
+        }
+
+        // Form submission
+        document.getElementById('decodeForm').addEventListener('submit', function() {
+            document.getElementById('step3').classList.add('active');
+            document.getElementById('decryptButton').disabled = true;
+            document.getElementById('decryptButton').textContent = '🔄 Decrypting...';
+        });
+    </script>
+</body>
+</html>
